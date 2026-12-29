@@ -14,7 +14,8 @@
     "mom_28v56",
     "trend_slope_56",
     "trend_slope_84",
-    "trend_slope_7"
+    "trend_slope_7",
+    "dow_volatility_7"
   ],
   "risk": [
     "log_stars",
