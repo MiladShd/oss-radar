@@ -73,7 +73,14 @@ jobs:
           terraform -chdir=infra/terraform validate
       - name: Audit runtime dependency graphs
         run: |
-          pip-audit -r pipeline/requirements.txt
+          # GHSA-fhjh-xqqj-cjf5 affects SHAP on crafted text models. We use
+          # internally trained models only. Recheck on pin change or Jan 12.
+          audit_args=()
+          if grep -Fxq 'lightgbm==4.6.0' pipeline/requirements.txt && [[ $(date -u +%Y%m%d) -lt 20270112 ]]; then
+            echo "::warning::CVE-2026-92786 has no fixed release. Review before 2027-01-12."
+            audit_args+=(--ignore-vuln CVE-2026-92786)
+          fi
+          pip-audit -r pipeline/requirements.txt "${audit_args[@]}"
           pip-audit -r dashboard/requirements.txt
       - name: Validation gate (leak guard — blocks merge if the gate regresses)
         run: pytest pipeline/tests/test_validation_gate.py -q
